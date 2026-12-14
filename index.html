@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>โปรแกรมแอปคุณไนท์ป่วยติดเตียงแต่อยากมารร. | Remote Learning & School Connection</title>
+    
+    <!-- Google Fonts: Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ปรับขนาดตัวอักษรฐานให้เล็กลงกว่าปกติเท่าตัว (11.5px - 12px) */
+        html {
+            font-size: 12px;
+            font-family: 'Prompt', sans-serif;
+        }
+        
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* การไล่สี Gradient สำหรับ Sidebar และ Top Bar */
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #4f46e5 0%, #7c3aed 52%, #db2777 100%);
+        }
+
+        .topbar-gradient {
+            background: linear-gradient(90deg, #5a52ea 0%, #8947f4 55%, #e23886 100%);
+        }
+
+        /* Interactive Motion & Transitions */
+        .transition-layout {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-item {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .nav-item:hover {
+            background-color: rgba(255, 255, 255, 0.16);
+            transform: translateX(3px);
+        }
+
+        .nav-item.active {
+            background-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+            font-weight: 600;
+        }
+
+        /* สถานะเมื่อยุบ Sidebar */
+        .sidebar-collapsed .nav-text,
+        .sidebar-collapsed .brand-title {
+            display: none;
+        }
+
+        .sidebar-collapsed .nav-item {
+            justify-content: center;
+            padding-left: 0;
+            padding-right: 0;
+        }
+
+        .sidebar-collapsed .nav-icon {
+            font-size: 24px !important;
+            margin-right: 0 !important;
+        }
+
+        .sidebar-collapsed .brand-logo {
+            width: 38px !important;
+            height: 38px !important;
+        }
+
+        /* Animation สำหรับการสลับหน้า */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-section {
+            animation: fadeSlideUp 0.28s ease-out forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* SweetAlert2 Font Override */
+        .swal2-popup {
+            font-family: 'Prompt', sans-serif !important;
+            font-size: 1rem !important;
+            border-radius: 1rem !important;
+        }
+    </style>
+</head>
+<body class="antialiased flex flex-col min-h-screen">
+
+    <!-- =====================================================================
+         1. SIDEBAR (Fixed เสมอ เพื่อป้องกันช่องว่างส่วนเกินบน Desktop)
+    ====================================================================== -->
+    <aside id="sidebar" class="fixed top-0 left-0 z-40 h-screen w-64 sidebar-gradient text-white shadow-xl transition-layout flex flex-col justify-between select-none">
+        
+        <!-- โลโก้และชื่อระบบ (กึ่งกลางด้านบน) -->
+        <div>
+            <div class="px-3 py-5 border-b border-white/15 flex flex-col items-center justify-center text-center">
+                <div class="bg-white/95 p-1.5 rounded-2xl shadow-md mb-2.5 transition-layout">
+                    <img id="brand-logo" 
+                         src="https://lh7-us.googleusercontent.com/sitesv-images-rt/APXyLQcAgIkANUrdFZ4XhMYb5osEK1xCik8vmaP9D1HbWtEUXU0aq_oAZfoTsmJ-71sNfoQ7vVlU4BoURK7yGxR15nb0Faytd8KnKM1bU9-oS6yWXnZSoxyLM0Rx4SJnagmdnxf0VQ19GM4Uz5uTiIrTsaR-0BJhibSyaFvzABuSIDX49B_080tAl30R5sR7TI901DV5uD4RToAxZWeYyFI1uDJQAuR26Qz3rmStPfjQZ2w=w1280" 
+                         alt="โลโก้โปรแกรมแอปคุณไนท์ป่วยติดเตียงแต่อยากมารร." 
+                         onerror="this.src='https://placehold.co/100x100/6366f1/ffffff?text=KNIGHT'"
+                         class="brand-logo w-14 h-14 object-contain rounded-xl transition-layout">
+                </div>
+                <h1 class="brand-title text-xs font-bold tracking-wide text-white drop-shadow-sm leading-snug px-1">
+                    โปรแกรมแอปคุณไนท์ป่วยติดเตียงแต่อยากมารร.
+                </h1>
+                <span class="brand-title text-[9.5px] text-indigo-100/90 mt-0.5 font-light">
+                    Bedridden Student Remote Learning
+                </span>
+            </div>
+
+            <!-- เมนูหลัก (1 เมนู ต่อ 1 ไอคอน เท่านั้น) -->
+            <nav class="mt-4 px-3 space-y-1.5">
+                <button onclick="navigateTo('dashboard')" data-target="dashboard" class="nav-item active w-full flex items-center px-3.5 py-2.5 rounded-xl text-left text-white">
+                    <span class="material-icons nav-icon text-lg mr-3 transition-layout">dashboard</span>
+                    <span class="nav-text truncate">แดชบอร์ดภาพรวมการเรียน</span>
+                </button>
+
+                <button onclick="navigateTo('classroom')" data-target="classroom" class="nav-item w-full flex items-center px-3.5 py-2.5 rounded-xl text-left text-white">
+                    <span class="material-icons nav-icon text-lg mr-3 transition-layout">videocam</span>
+                    <span class="nav-text truncate">ห้องเรียนออนไลน์ของคุณไนท์</span>
+                </button>
+
+                <button onclick="navigateTo('study-table')" data-target="study-table" class="nav-item w-full flex items-center px-3.5 py-2.5 rounded-xl text-left text-white">
+                    <span class="material-icons nav-icon text-lg mr-3 transition-layout">table_view</span>
+                    <span class="nav-text truncate">ตารางบันทึกการเรียนและสุขภาพ</span>
+                </button>
+
+                <button onclick="navigateTo('admin-form')" data-target="admin-form" class="nav-item w-full flex items-center px-3.5 py-2.5 rounded-xl text-left text-white">
+                    <span class="material-icons nav-icon text-lg mr-3 transition-layout">admin_panel_settings</span>
+                    <span class="nav-text truncate">ข้อมูลผู้ดูแลระบบ</span>
+                </button>
+
+                <button onclick="navigateTo('teacher-form')" data-target="teacher-form" class="nav-item w-full flex items-center px-3.5 py-2.5 rounded-xl text-left text-white">
+                    <span class="material-icons nav-icon text-lg mr-3 transition-layout">school</span>
+                    <span class="nav-text truncate">ข้อมูลครูผู้สอนและครูแนะแนว</span>
+                </button>
+
+                <button onclick="navigateTo('evaluation-form')" data-target="evaluation-form" class="nav-item w-full flex items-center px-3.5 py-2.5 rounded-xl text-left text-white">
+                    <span class="material-icons nav-icon text-lg mr-3 transition-layout">volunteer_activism</span>
+                    <span class="nav-text truncate">แบบประเมินผลการเรียนและกำลังใจ</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- สถานะการเชื่อมต่อ Google Sheet ด้านล่าง Sidebar -->
+        <div class="p-3 border-t border-white/15">
+            <div class="bg-white/10 rounded-xl p-2.5 flex items-center justify-center backdrop-blur-sm">
+                <span class="material-icons text-emerald-300 text-base nav-icon mr-2">cloud_done</span>
+                <div class="nav-text overflow-hidden">
+                    <p class="text-[10px] font-medium text-white truncate">JSONP Cloud Sync</p>
+                    <p class="text-[9px] text-indigo-100 truncate">เชื่อมต่อ Google Sheets พร้อมใช้งาน</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =====================================================================
+         2. MAIN WRAPPER (Top Bar + Content Area + Footer)
+         ใช้ margin-left (ml-64 / ml-20) ให้ชิดขอบ Sidebar พอดี ไม่เกิดช่องว่างเกิน
+    ====================================================================== -->
+    <div id="main-wrapper" class="ml-64 flex-1 flex flex-col min-h-screen transition-layout">
+        
+        <!-- TOP BAR -->
+        <header class="sticky top-0 z-30 h-14 topbar-gradient text-white shadow-md px-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <!-- ปุ่ม Hamburger Icon เปิด/ปิด Sidebar -->
+                <button id="toggle-sidebar-btn" onclick="toggleSidebar()" class="p-2 rounded-xl hover:bg-white/20 active:scale-95 transition flex items-center justify-center focus:outline-none" title="ย่อ/ขยายเมนู">
+                    <span class="material-icons text-xl">menu</span>
+                </button>
+                <div>
+                    <h2 id="page-title" class="text-sm font-semibold tracking-wide">แดชบอร์ดภาพรวมการเรียนของคุณไนท์</h2>
+                    <p class="text-[10px] text-indigo-100 hidden sm:block">ระบบเชื่อมโยงการเรียนรู้ทางไกลและติดตามสุขภาพนักเรียน • โรงเรียนท่าบ่อ</p>
+                </div>
+            </div>
+
+            <!-- มุมขวาบน: ไอคอนรูปผู้ใช้ ชื่อผู้ใช้ และเมนูย่อย -->
+            <div class="relative">
+                <button id="user-menu-btn" onclick="toggleUserDropdown()" class="flex items-center space-x-2.5 bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full transition focus:outline-none">
+                    <div class="w-7 h-7 rounded-full bg-white text-indigo-600 flex items-center justify-center shadow-sm">
+                        <span class="material-icons text-base">person</span>
+                    </div>
+                    <div class="text-left hidden sm:block">
+                        <p id="topbar-username" class="text-xs font-medium leading-none">คุณไนท์ (ด.ช.ณัฐพล ใจสู้)</p>
+                        <p class="text-[9px] text-indigo-100 mt-0.5">นักเรียนห้อง ม.3/1 • เชื่อมต่อออนไลน์</p>
+                    </div>
+                    <span class="material-icons text-sm">expand_more</span>
+                </button>
+
+                <!-- Dropdown เมนูย่อย -->
+                <div id="user-dropdown" class="hidden absolute right-0 mt-2 w-44 bg-white rounded-xl shadow-xl border border-slate-100 py-1.5 text-slate-700 z-50">
+                    <button onclick="openEditProfileModal()" class="w-full px-4 py-2 text-left text-xs hover:bg-indigo-50 hover:text-indigo-600 flex items-center transition">
+                        <span class="material-icons text-base mr-2 text-indigo-500">manage_accounts</span>
+                        แก้ไขโปรไฟล์
+                    </button>
+                    <div class="border-t border-slate-100 my-1"></div>
+                    <button onclick="handleLogout()" class="w-full px-4 py-2 text-left text-xs hover:bg-rose-50 hover:text-rose-600 flex items-center transition">
+                        <span class="material-icons text-base mr-2 text-rose-500">logout</span>
+                        ออกจากระบบ
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 p-4 md:p-6 w-full max-w-full">
+            
+            <!-- =============================================================
+                 PAGE 1: DASHBOARD (หน้าแรก)
+            ============================================================== -->
+            <section id="page-dashboard" class="page-section space-y-5">
+                <!-- Banner ต้อนรับและส่งกำลังใจคุณไนท์ -->
+                <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 rounded-2xl p-4 sm:p-5 text-white shadow-md flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center space-x-3.5">
+                        <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0">
+                            <span class="material-icons text-3xl text-amber-200">wb_sunny</span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-bold">สวัสดีตอนบ่ายครับ คุณไนท์! วันนี้เพื่อนๆ และคุณครูรอพบอยู่นะครับ</h3>
+                            <p class="text-xs text-indigo-100 mt-0.5">คาบเรียนถัดไป: <strong>วิทยาศาสตร์เพิ่มเติม (14:30 น.)</strong> โดย ครูวิภาดา ใจดี • สถานะสัญญาณห้องเรียนพร้อม 100%</p>
+                        </div>
+                    </div>
+                    <button onclick="navigateTo('classroom')" class="px-4 py-2 rounded-xl bg-white text-indigo-700 font-semibold text-xs shadow-sm hover:bg-indigo-50 transition shrink-0 flex items-center">
+                        <span class="material-icons text-base mr-1.5 text-pink-600">videocam</span>
+                        เข้าห้องเรียนสดทันที
+                    </button>
+                </div>
+
+                <!-- Stat Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium">ชั่วโมงเรียนออนไลน์สะสม</p>
+                            <h3 id="stat-total-hours" class="text-xl font-bold text-slate-800 mt-1">148 ชม.</h3>
+                            <span class="inline-flex items-center text-[10px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">trending_up</span> เข้าเรียนสม่ำเสมอ 95%
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">schedule</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium">รายวิชาที่เข้าเรียนครบ</p>
+                            <h3 class="text-xl font-bold text-slate-800 mt-1">8 / 8 วิชา</h3>
+                            <span class="inline-flex items-center text-[10px] text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">check_circle</span> ส่งงานครบทุกสัปดาห์
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">auto_stories</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium">คะแนนความพร้อมสุขภาพ</p>
+                            <h3 class="text-xl font-bold text-slate-800 mt-1">88 / 100</h3>
+                            <span class="inline-flex items-center text-[10px] text-pink-600 bg-pink-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">favorite</span> พักผ่อนเพียงพอ สดใส
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">monitor_heart</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-slate-500 text-xs font-medium">ครูและเพื่อนที่ส่งกำลังใจ</p>
+                            <h3 id="stat-support-count" class="text-xl font-bold text-slate-800 mt-1">42 ข้อความ</h3>
+                            <span class="inline-flex items-center text-[10px] text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full mt-1.5">
+                                <span class="material-icons text-xs mr-0.5">diversity_1</span> ทีมดูแลโรงเรียนท่าบ่อ
+                            </span>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <span class="material-icons text-2xl">volunteer_activism</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid (มี div กำหนดความสูง h-80 ครอบ canvas ป้องกันกราฟยืด) -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- Bar Chart -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-800">สถิติชั่วโมงการเข้าเรียนออนไลน์แยกตามรายวิชา</h3>
+                                <p class="text-[11px] text-slate-400">เปรียบเทียบชั่วโมงเรียนสด (Live) และชั่วโมงทบทวนย้อนหลังของคุณไนท์</p>
+                            </div>
+                            <span class="material-icons text-indigo-500">bar_chart</span>
+                        </div>
+                        <!-- กำหนดความสูงแน่นอน h-80 ป้องกัน Memory Leak และลูปยืด -->
+                        <div class="relative h-80 w-full">
+                            <canvas id="subjectBarChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Doughnut Chart -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-sm font-semibold text-slate-800">สัดส่วนสถานะการเข้าเรียนและสุขภาพ</h3>
+                                <p class="text-[11px] text-slate-400">สรุปจากบันทึกการติดตามทั้งหมด 20 คาบล่าสุด</p>
+                            </div>
+                            <span class="material-icons text-pink-500">pie_chart</span>
+                        </div>
+                        <!-- กำหนดความสูงแน่นอน h-80 -->
+                        <div class="relative h-80 w-full">
+                            <canvas id="healthDoughnutChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ข้อความให้กำลังใจล่าสุดจากคุณครูและเพื่อนๆ -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-semibold text-slate-800 flex items-center">
+                            <span class="material-icons text-pink-500 text-base mr-1.5">favorite</span>
+                            บอร์ดกำลังใจจากคุณครูและเพื่อนร่วมชั้น ม.3/1
+                        </h3>
+                        <button onclick="navigateTo('evaluation-form')" class="text-xs text-indigo-600 hover:underline font-medium">+ ส่งกำลังใจและประเมินผล &rarr;</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="p-3.5 rounded-xl bg-gradient-to-r from-indigo-50/80 to-purple-50/80 border border-indigo-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-indigo-800">ครูวิภาดา (ครูประจำชั้น)</span>
+                                <span class="text-[10px] text-slate-400">วันนี้ 10:15 น.</span>
+                            </div>
+                            <p class="text-xs text-slate-600">"เก่งมากครับคุณไนท์ วันนี้ตอบคำถามวิทยาศาสตร์ได้แม่นยำมาก พักผ่อนเยอะๆ นะลูก"</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-gradient-to-r from-pink-50/80 to-rose-50/80 border border-pink-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-pink-800">เพื่อนๆ ห้อง ม.3/1</span>
+                                <span class="text-[10px] text-slate-400">เมื่อวาน</span>
+                            </div>
+                            <p class="text-xs text-slate-600">"พวกเราถ่ายสรุปเลกเชอร์วิชาคณิตศาสตร์ส่งให้ในแชตแล้วนะไนท์ หายไวๆ กลับมาเตะบอลด้วยกัน!"</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50/80 to-teal-50/80 border border-emerald-100">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-semibold text-emerald-800">ครูสมเกียรติ (ครูแนะแนว)</span>
+                                <span class="text-[10px] text-slate-400">2 วันที่แล้ว</span>
+                            </div>
+                            <p class="text-xs text-slate-600">"ชื่นชมความตั้งใจใฝ่เรียนรู้ของคุณไนท์มากครับ ทางโรงเรียนพร้อมสนับสนุนอุปกรณ์เต็มที่"</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 PAGE 2: VIRTUAL CLASSROOM (ห้องเรียนออนไลน์ของคุณไนท์)
+            ============================================================== -->
+            <section id="page-classroom" class="page-section hidden space-y-5">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- หน้าจอถ่ายทอดสดห้องเรียน (Virtual Telepresence) -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-5 shadow-sm border border-slate-100 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center animate-pulse">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-white mr-1.5"></span> LIVE ห้องเรียน ม.3/1
+                                </span>
+                                <h3 class="text-sm font-bold text-slate-800">วิชาวิทยาศาสตร์: ระบบนิเวศและความหลากหลายทางชีวภาพ</h3>
+                            </div>
+                            <span class="text-xs text-slate-500">ผู้สอน: <strong>ครูวิภาดา ใจดี</strong></span>
+                        </div>
+
+                        <!-- จำลองหน้าจอวิดีโอห้องเรียน -->
+                        <div class="relative rounded-2xl bg-slate-900 aspect-video overflow-hidden flex flex-col items-center justify-center text-white p-6 border border-slate-800">
+                            <div class="absolute top-3 left-3 bg-black/50 backdrop-blur-xs px-3 py-1 rounded-lg text-[10px] flex items-center space-x-2">
+                                <span class="material-icons text-emerald-400 text-sm">wifi</span>
+                                <span>สัญญาณภาพ HD 1080p • เชื่อมต่อหุ่นยนต์ตัวแทนคุณไนท์ที่โต๊ะแถวหน้า</span>
+                            </div>
+                            
+                            <div class="w-20 h-20 rounded-full bg-indigo-600/30 border-2 border-indigo-400 flex items-center justify-center mb-3">
+                                <span class="material-icons text-4xl text-indigo-300">cast_for_education</span>
+                            </div>
+                            <h4 class="text-base font-semibold text-center">กำลังถ่ายทอดสดจากห้องเรียน 312 อาคารเรียน 3 โรงเรียนท่าบ่อ</h4>
+                            <p class="text-xs text-slate-300 mt-1 text-center max-w-md">คุณไนท์สามารถกดยกมือถามคำถาม หรือส่งข้อความโต้ตอบกับคุณครูและเพื่อนในห้องได้แบบเรียลไทม์</p>
+
+                            <!-- ปุ่มควบคุมการเรียนของคุณไนท์ -->
+                            <div class="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+                                <button id="btn-mic" onclick="toggleClassControl('mic')" class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium flex items-center transition">
+                                    <span class="material-icons text-base mr-1.5 text-emerald-400">mic</span> เปิดไมค์พูดคุย
+                                </button>
+                                <button id="btn-hand" onclick="raiseHandAlert()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-medium flex items-center shadow-sm transition">
+                                    <span class="material-icons text-base mr-1.5">front_hand</span> ยกมือถามคุณครู
+                                </button>
+                                <button onclick="checkInAttendance()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center shadow-sm transition">
+                                    <span class="material-icons text-base mr-1.5">how_to_reg</span> เช็กชื่อเข้าเรียนคาบนี้
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- ตารางเรียนวันนี้ของคุณไนท์ -->
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-700 mb-2.5 flex items-center">
+                                <span class="material-icons text-indigo-600 text-base mr-1">event_note</span>
+                                ตารางเรียนออนไลน์ประจำวันของน้องไนท์
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50">
+                                    <span class="text-[10px] font-bold text-emerald-700">09:00 - 10:30 น. (เรียนแล้ว)</span>
+                                    <p class="font-semibold text-slate-800 mt-0.5">คณิตศาสตร์พื้นฐาน</p>
+                                    <p class="text-[11px] text-slate-500">ครูสมชาย • เช็กชื่อเรียบร้อย</p>
+                                </div>
+                                <div class="p-3 rounded-xl border-2 border-indigo-400 bg-indigo-50/60">
+                                    <span class="text-[10px] font-bold text-indigo-700">13:30 - 15:00 น. (กำลังเรียน)</span>
+                                    <p class="font-semibold text-slate-800 mt-0.5">วิทยาศาสตร์เพิ่มเติม</p>
+                                    <p class="text-[11px] text-slate-500">ครูวิภาดา • กำลังถ่ายทอดสด</p>
+                                </div>
+                                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50">
+                                    <span class="text-[10px] font-bold text-slate-500">15:10 - 16:00 น. (ถัดไป)</span>
+                                    <p class="font-semibold text-slate-800 mt-0.5">ภาษาอังกฤษเพื่อการสื่อสาร</p>
+                                    <p class="text-[11px] text-slate-500">ครูสุภาพร • เตรียมพร้อม</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- แชตห้องเรียนและปุ่มแจ้งอาการฉุกเฉิน/พักผ่อน -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 pb-3 border-b border-slate-100 flex items-center">
+                                <span class="material-icons text-purple-600 text-base mr-1.5">chat</span>
+                                แชตโต้ตอบในห้องเรียน
+                            </h3>
+                            <div id="class-chat-box" class="mt-3 space-y-2.5 h-72 overflow-y-auto pr-1">
+                                <div class="bg-slate-100 rounded-xl p-2.5">
+                                    <p class="text-[10px] font-bold text-indigo-700">ครูวิภาดา ใจดี</p>
+                                    <p class="text-xs text-slate-700">สวัสดีครับคุณไนท์ ได้ยินเสียงครูชัดเจนไหมครับ?</p>
+                                </div>
+                                <div class="bg-indigo-600 text-white rounded-xl p-2.5 ml-6">
+                                    <p class="text-[10px] font-bold text-indigo-200">คุณไนท์ (ฉัน)</p>
+                                    <p class="text-xs">ชัดเจนครับคุณครู วันนี้ภาพจากในห้องคมชัดมากเลยครับ!</p>
+                                </div>
+                                <div class="bg-slate-100 rounded-xl p-2.5">
+                                    <p class="text-[10px] font-bold text-pink-600">น้องพลอย (หัวหน้าห้อง)</p>
+                                    <p class="text-xs text-slate-700">สู้ๆ นะไนท์ เดี๋ยวคาบนี้เราจดใบงานเผื่อให้นะ</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+                            <form onsubmit="sendClassChat(event)" class="flex space-x-2">
+                                <input type="text" id="chat-input" placeholder="พิมพ์ข้อความถึงคุณครู/เพื่อน..." 
+                                       class="flex-1 rounded-xl border border-slate-300 bg-white text-slate-800 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center transition">
+                                    <span class="material-icons text-base">send</span>
+                                </button>
+                            </form>
+
+                            <button onclick="requestHealthBreak()" class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs flex items-center justify-center transition">
+                                <span class="material-icons text-base mr-1.5">hotel</span>
+                                แจ้งขอพักผ่อน / แจ้งอาการเหนื่อยล้า
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 PAGE 3: TAILWIND DATATABLES (บันทึกการเรียนและสุขภาพ 20 รายการ)
+            ============================================================== -->
+            <section id="page-study-table" class="page-section hidden">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <!-- Header & Controls -->
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center">
+                                <span class="material-icons text-indigo-600 mr-1.5">table_view</span>
+                                ตารางบันทึกการเข้าเรียนและติดตามสุขภาพของคุณไนท์ (Tailwind DataTables)
+                            </h3>
+                            <p class="text-[11px] text-slate-500">คลิกที่หัวคอลัมน์เพื่อเรียงลำดับข้อมูล (มากไปน้อย / น้อยไปมาก)</p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <!-- Search Input (Contrast ชัดเจน พื้นขาว ตัวอักษรเข้ม) -->
+                            <div class="relative">
+                                <span class="material-icons text-slate-400 text-base absolute left-3 top-1/2 -translate-y-1/2">search</span>
+                                <input type="text" id="table-search" oninput="handleSearch()" placeholder="ค้นหารายวิชา, ครูผู้สอน, สถานะ..." 
+                                       class="w-full sm:w-60 pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-800 placeholder-slate-400 text-xs focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 focus:outline-none">
+                            </div>
+
+                            <!-- Add Button -->
+                            <button onclick="openRecordModal()" class="inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm transition">
+                                <span class="material-icons text-base mr-1">add_circle</span>
+                                เพิ่มบันทึกการเรียน
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Responsive Table Container -->
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 select-none">
+                                    <th onclick="sortTable('id')" class="py-3 px-3.5 font-semibold cursor-pointer hover:bg-slate-200/70 transition">
+                                        <div class="flex items-center">รหัส <span id="sort-icon-id" class="material-icons text-xs ml-1 text-slate-400">unfold_more</span></div>
+                                    </th>
+                                    <th onclick="sortTable('date')" class="py-3 px-3.5 font-semibold cursor-pointer hover:bg-slate-200/70 transition">
+                                        <div class="flex items-center">วันที่เรียน <span id="sort-icon-date" class="material-icons text-xs ml-1 text-slate-400">unfold_more</span></div>
+                                    </th>
+                                    <th onclick="sortTable('subject')" class="py-3 px-3.5 font-semibold cursor-pointer hover:bg-slate-200/70 transition">
+                                        <div class="flex items-center">รายวิชา <span id="sort-icon-subject" class="material-icons text-xs ml-1 text-slate-400">unfold_more</span></div>
+                                    </th>
+                                    <th onclick="sortTable('teacher')" class="py-3 px-3.5 font-semibold cursor-pointer hover:bg-slate-200/70 transition">
+                                        <div class="flex items-center">ครูผู้สอน <span id="sort-icon-teacher" class="material-icons text-xs ml-1 text-slate-400">unfold_more</span></div>
+                                    </th>
+                                    <th onclick="sortTable('energy')" class="py-3 px-3.5 font-semibold cursor-pointer hover:bg-slate-200/70 transition">
+                                        <div class="flex items-center">ความพร้อมสุขภาพ (%) <span id="sort-icon-energy" class="material-icons text-xs ml-1 text-slate-400">unfold_more</span></div>
+                                    </th>
+                                    <th onclick="sortTable('status')" class="py-3 px-3.5 font-semibold cursor-pointer hover:bg-slate-200/70 transition">
+                                        <div class="flex items-center">สถานะการเรียน <span id="sort-icon-status" class="material-icons text-xs ml-1 text-slate-400">unfold_more</span></div>
+                                    </th>
+                                    <th class="py-3 px-3.5 font-semibold text-center">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="study-table-body" class="divide-y divide-slate-100 text-slate-700 bg-white">
+                                <!-- Data rows injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination & Info -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mt-4 pt-2">
+                        <p id="pagination-info" class="text-xs text-slate-500">
+                            Showing 1 to 10 of 20 entries
+                        </p>
+                        <div id="pagination-controls" class="flex items-center space-x-1">
+                            <!-- Pagination buttons injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 PAGE 4: ADMIN FORM (บันทึกข้อมูล Admin ลง Google Sheet ผ่าน JSONP)
+            ============================================================== -->
+            <section id="page-admin-form" class="page-section hidden max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <div class="flex items-center space-x-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                            <span class="material-icons">admin_panel_settings</span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">แบบฟอร์มบันทึกข้อมูลผู้ดูแลระบบ (Admin)</h3>
+                            <p class="text-[11px] text-slate-500">ส่งข้อมูลแบบ JSONP ไปบันทึกลงชีต <code class="bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600 font-semibold">Admin</code> อัตโนมัติ</p>
+                        </div>
+                    </div>
+
+                    <form id="form-admin" onsubmit="submitToGoogleSheet(event, 'Admin')" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสผู้ดูแลระบบ (Admin ID) <span class="text-rose-500">*</span></label>
+                                <input type="text" name="adminId" required placeholder="เช่น ADM-2026-01" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล <span class="text-rose-500">*</span></label>
+                                <input type="text" name="fullName" required placeholder="ระบุชื่อและนามสกุลผู้ดูแลระบบ" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ตำแหน่ง / หน้าที่รับผิดชอบ <span class="text-rose-500">*</span></label>
+                                <select name="role" required class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                    <option value="ผู้ดูแลระบบหลัก (กลุ่มบริหารวิชาการ)">ผู้ดูแลระบบหลัก (กลุ่มบริหารวิชาการ)</option>
+                                    <option value="เจ้าหน้าที่โสตทัศนศึกษาและระบบออนไลน์">เจ้าหน้าที่โสตทัศนศึกษาและระบบออนไลน์</option>
+                                    <option value="ผู้ประสานงานโครงการดูแลนักเรียนพักรักษาตัว">ผู้ประสานงานโครงการดูแลนักเรียนพักรักษาตัว</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">อีเมลติดต่อ <span class="text-rose-500">*</span></label>
+                                <input type="email" name="email" required placeholder="admin@thabo.ac.th" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุ / ขอบเขตการดูแลระบบ</label>
+                            <textarea name="note" rows="3" placeholder="ระบุรายละเอียดเพิ่มเติม..." 
+                                      class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="pt-2 flex justify-end space-x-2.5">
+                            <button type="reset" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium transition">ล้างข้อมูล</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-medium shadow-sm hover:opacity-95 flex items-center transition">
+                                <span class="material-icons text-base mr-1.5">cloud_upload</span>
+                                บันทึกข้อมูล Admin ลงชีต
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 PAGE 5: TEACHER FORM (บันทึกข้อมูลครูผู้สอน/ครูแนะแนว ผ่าน JSONP)
+            ============================================================== -->
+            <section id="page-teacher-form" class="page-section hidden max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <div class="flex items-center space-x-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
+                            <span class="material-icons">school</span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">แบบฟอร์มบันทึกข้อมูลครูผู้สอนและครูแนะแนว</h3>
+                            <p class="text-[11px] text-slate-500">ส่งข้อมูลแบบ JSONP ไปบันทึกลงชีต <code class="bg-slate-100 px-1.5 py-0.5 rounded text-purple-600 font-semibold">Teacher</code> อัตโนมัติ</p>
+                        </div>
+                    </div>
+
+                    <form id="form-teacher" onsubmit="submitToGoogleSheet(event, 'Teacher')" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสประจำตัวครู <span class="text-rose-500">*</span></label>
+                                <input type="text" name="teacherId" required placeholder="เช่น TCH-301" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุลครู <span class="text-rose-500">*</span></label>
+                                <input type="text" name="teacherName" required placeholder="เช่น ครูวิภาดา ใจดี" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รายวิชาที่สอน / บทบาทดูแลคุณไนท์ <span class="text-rose-500">*</span></label>
+                                <select name="subjectRole" required class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    <option value="ครูประจำชั้น ม.3/1 และสอนวิทยาศาสตร์">ครูประจำชั้น ม.3/1 และสอนวิทยาศาสตร์</option>
+                                    <option value="ครูผู้สอนรายวิชาคณิตศาสตร์">ครูผู้สอนรายวิชาคณิตศาสตร์</option>
+                                    <option value="ครูผู้สอนรายวิชาภาษาไทยและสังคมศึกษา">ครูผู้สอนรายวิชาภาษาไทยและสังคมศึกษา</option>
+                                    <option value="ครูผู้สอนรายวิชาภาษาอังกฤษ">ครูผู้สอนรายวิชาภาษาอังกฤษ</option>
+                                    <option value="ครูแนะแนวและดูแลสุขภาพจิตนักเรียน">ครูแนะแนวและดูแลสุขภาพจิตนักเรียน</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ติดต่อ <span class="text-rose-500">*</span></label>
+                                <input type="tel" name="phone" required placeholder="08X-XXX-XXXX" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">กลุ่มสาระการเรียนรู้ / หน่วยงาน</label>
+                            <input type="text" name="department" value="กลุ่มบริหารวิชาการ โรงเรียนท่าบ่อ" 
+                                   class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                        </div>
+
+                        <div class="pt-2 flex justify-end space-x-2.5">
+                            <button type="reset" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium transition">ล้างข้อมูล</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white font-medium shadow-sm hover:opacity-95 flex items-center transition">
+                                <span class="material-icons text-base mr-1.5">cloud_upload</span>
+                                บันทึกข้อมูลครูลงชีต
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- =============================================================
+                 PAGE 6: EVALUATION FORM (แบบประเมินผลการเรียนและกำลังใจ ผ่าน JSONP)
+            ============================================================== -->
+            <section id="page-evaluation-form" class="page-section hidden max-w-3xl mx-auto">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+                    <div class="flex items-center space-x-3 pb-4 mb-5 border-b border-slate-100">
+                        <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center">
+                            <span class="material-icons">volunteer_activism</span>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">แบบบันทึกการประเมินผลการเรียนและส่งกำลังใจให้คุณไนท์</h3>
+                            <p class="text-[11px] text-slate-500">ส่งข้อมูลแบบ JSONP ไปบันทึกลงชีต <code class="bg-slate-100 px-1.5 py-0.5 rounded text-pink-600 font-semibold">Evaluation</code> อัตโนมัติ</p>
+                        </div>
+                    </div>
+
+                    <form id="form-evaluation" onsubmit="submitToGoogleSheet(event, 'Evaluation')" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รหัสการประเมิน <span class="text-rose-500">*</span></label>
+                                <input type="text" name="evalId" required placeholder="เช่น EVL-2026-01" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ประเมิน <span class="text-rose-500">*</span></label>
+                                <input type="date" name="evalDate" required value="2026-11-16" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">รายวิชาที่ประเมิน <span class="text-rose-500">*</span></label>
+                                <input type="text" name="subject" required placeholder="เช่น วิทยาศาสตร์เพิ่มเติม" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">คะแนนความเข้าใจบทเรียน (0 - 100) <span class="text-rose-500">*</span></label>
+                                <input type="number" name="score" min="0" max="100" required value="92" 
+                                       class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">ระดับความพร้อมด้านสุขภาพขณะเรียน <span class="text-rose-500">*</span></label>
+                                <select name="healthStatus" required class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none">
+                                    <option value="สดใส แข็งแรง พร้อมเรียนรู้เต็มที่">สดใส แข็งแรง พร้อมเรียนรู้เต็มที่</option>
+                                    <option value="ปานกลาง เรียนได้ตามปกติ (มีพักเป็นระยะ)">ปานกลาง เรียนได้ตามปกติ (มีพักเป็นระยะ)</option>
+                                    <option value="อ่อนเพลีย ควรทบทวนผ่านวิดีโอย้อนหลัง">อ่อนเพลีย ควรทบทวนผ่านวิดีโอย้อนหลัง</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ผลการประเมินและข้อความให้กำลังใจคุณไนท์ <span class="text-rose-500">*</span></label>
+                            <textarea name="encouragement" rows="3" required placeholder="เขียนคำชื่นชม ข้อเสนอแนะการเรียน หรือข้อความส่งกำลังใจให้น้องไนท์..." 
+                                      class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 placeholder-slate-400 px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-pink-500 focus:outline-none"></textarea>
+                        </div>
+
+                        <div class="pt-2 flex justify-end space-x-2.5">
+                            <button type="reset" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium transition">ล้างข้อมูล</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-500 text-white font-medium shadow-sm hover:opacity-95 flex items-center transition">
+                                <span class="material-icons text-base mr-1.5">cloud_upload</span>
+                                บันทึกผลประเมินและกำลังใจลงชีต
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-slate-200 py-3.5 px-6 text-center text-xs text-slate-500">
+            &copy; 2026 โปรแกรมแอปคุณไนท์ป่วยติดเตียงแต่อยากมารร. กลุ่มบริหารวิชาการ โรงเรียนท่าบ่อ
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         TAILWIND MODAL: เพิ่ม / แก้ไขบันทึกการเรียนใน DataTable
+    ====================================================================== -->
+    <div id="record-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-[fadeSlideUp_0.2s_ease-out]">
+            <div class="topbar-gradient px-5 py-3.5 text-white flex items-center justify-between">
+                <h4 id="record-modal-title" class="text-sm font-bold flex items-center">
+                    <span class="material-icons text-base mr-1.5">edit_note</span>
+                    เพิ่มบันทึกการเรียนและสุขภาพ
+                </h4>
+                <button onclick="closeRecordModal()" class="text-white/80 hover:text-white">
+                    <span class="material-icons text-lg">close</span>
+                </button>
+            </div>
+            <form id="record-crud-form" onsubmit="saveRecordData(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="edit-record-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่เรียน <span class="text-rose-500">*</span></label>
+                        <input type="text" id="rec-date" required placeholder="เช่น 16 พ.ย. 2026" 
+                               class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">รายวิชา <span class="text-rose-500">*</span></label>
+                        <select id="rec-subject" class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="วิทยาศาสตร์เพิ่มเติม">วิทยาศาสตร์เพิ่มเติม</option>
+                            <option value="คณิตศาสตร์พื้นฐาน">คณิตศาสตร์พื้นฐาน</option>
+                            <option value="ภาษาอังกฤษเพื่อการสื่อสาร">ภาษาอังกฤษเพื่อการสื่อสาร</option>
+                            <option value="ภาษาไทย">ภาษาไทย</option>
+                            <option value="สังคมศึกษา">สังคมศึกษา</option>
+                            <option value="วิทยาการคำนวณ">วิทยาการคำนวณ</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ครูผู้สอน <span class="text-rose-500">*</span></label>
+                        <input type="text" id="rec-teacher" required placeholder="เช่น ครูวิภาดา ใจดี" 
+                               class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">ความพร้อมสุขภาพ (%) <span class="text-rose-500">*</span></label>
+                        <input type="number" id="rec-energy" min="0" max="100" required value="90" 
+                               class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะการเข้าเรียน <span class="text-rose-500">*</span></label>
+                    <select id="rec-status" class="w-full rounded-xl border border-slate-300 bg-white text-slate-900 px-3 py-2 text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <option value="เข้าเรียนสดครบคาบ">เข้าเรียนสดครบคาบ</option>
+                        <option value="เรียนย้อนหลัง">เรียนย้อนหลัง</option>
+                        <option value="พักรักษาตัว">พักรักษาตัว</option>
+                    </select>
+                </div>
+                <div class="pt-3 flex justify-end space-x-2 border-t border-slate-100">
+                    <button type="button" onclick="closeRecordModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-medium">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium shadow-sm">บันทึกข้อมูล</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT LOGIC
+    ====================================================================== -->
+    <script>
+        /* =================================================================
+           1. การตั้งค่าการเชื่อมต่อ Google Apps Script & Google Sheet
+           *** กรุณากรอก URL ของ Web App และ Sheet ID ของคุณตรงนี้ ***
+        ================================================================== */
+        const SCRIPT_URL = "https://script.google.com/macros/s/YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_ID/exec"; // <-- วาง URL ที่ได้จากการ Deploy Web App
+        const SHEET_ID   = "YOUR_GOOGLE_SHEET_ID_HERE"; // <-- วางรหัส Google Sheet ID (จาก URL ของไฟล์ Sheet)
+
+        /* =================================================================
+           2. ข้อมูลตัวอย่างเริ่มต้น 20 รายการ (Mock Data)
+        ================================================================== */
+        let studyRecordsData = [
+            { id: 'KNT-01', date: '01 พ.ย. 2026', subject: 'วิทยาศาสตร์เพิ่มเติม', teacher: 'ครูวิภาดา ใจดี', energy: 92, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-02', date: '01 พ.ย. 2026', subject: 'คณิตศาสตร์พื้นฐาน', teacher: 'ครูสมชาย รักเรียน', energy: 88, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-03', date: '02 พ.ย. 2026', subject: 'ภาษาอังกฤษเพื่อการสื่อสาร', teacher: 'ครูสุภาพร เก่งภาษา', energy: 95, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-04', date: '02 พ.ย. 2026', subject: 'ภาษาไทย', teacher: 'ครูอรุณี ศรีสวัสดิ์', energy: 90, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-05', date: '03 พ.ย. 2026', subject: 'สังคมศึกษา', teacher: 'ครูประเสริฐ มั่นคง', energy: 78, status: 'เรียนย้อนหลัง' },
+            { id: 'KNT-06', date: '03 พ.ย. 2026', subject: 'วิทยาการคำนวณ', teacher: 'ครูณัฐวุฒิ เทคโน', energy: 96, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-07', date: '04 พ.ย. 2026', subject: 'วิทยาศาสตร์เพิ่มเติม', teacher: 'ครูวิภาดา ใจดี', energy: 85, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-08', date: '04 พ.ย. 2026', subject: 'คณิตศาสตร์พื้นฐาน', teacher: 'ครูสมชาย รักเรียน', energy: 65, status: 'พักรักษาตัว' },
+            { id: 'KNT-09', date: '05 พ.ย. 2026', subject: 'ภาษาอังกฤษเพื่อการสื่อสาร', teacher: 'ครูสุภาพร เก่งภาษา', energy: 89, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-10', date: '05 พ.ย. 2026', subject: 'ภาษาไทย', teacher: 'ครูอรุณี ศรีสวัสดิ์', energy: 91, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-11', date: '08 พ.ย. 2026', subject: 'สังคมศึกษา', teacher: 'ครูประเสริฐ มั่นคง', energy: 87, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-12', date: '08 พ.ย. 2026', subject: 'วิทยาการคำนวณ', teacher: 'ครูณัฐวุฒิ เทคโน', energy: 94, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-13', date: '09 พ.ย. 2026', subject: 'วิทยาศาสตร์เพิ่มเติม', teacher: 'ครูวิภาดา ใจดี', energy: 90, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-14', date: '09 พ.ย. 2026', subject: 'คณิตศาสตร์พื้นฐาน', teacher: 'ครูสมชาย รักเรียน', energy: 82, status: 'เรียนย้อนหลัง' },
+            { id: 'KNT-15', date: '10 พ.ย. 2026', subject: 'ภาษาอังกฤษเพื่อการสื่อสาร', teacher: 'ครูสุภาพร เก่งภาษา', energy: 93, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-16', date: '11 พ.ย. 2026', subject: 'ภาษาไทย', teacher: 'ครูอรุณี ศรีสวัสดิ์', energy: 88, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-17', date: '12 พ.ย. 2026', subject: 'สังคมศึกษา', teacher: 'ครูประเสริฐ มั่นคง', energy: 70, status: 'พักรักษาตัว' },
+            { id: 'KNT-18', date: '13 พ.ย. 2026', subject: 'วิทยาการคำนวณ', teacher: 'ครูณัฐวุฒิ เทคโน', energy: 97, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-19', date: '15 พ.ย. 2026', subject: 'คณิตศาสตร์พื้นฐาน', teacher: 'ครูสมชาย รักเรียน', energy: 91, status: 'เข้าเรียนสดครบคาบ' },
+            { id: 'KNT-20', date: '16 พ.ย. 2026', subject: 'วิทยาศาสตร์เพิ่มเติม', teacher: 'ครูวิภาดา ใจดี', energy: 95, status: 'เข้าเรียนสดครบคาบ' }
+        ];
+
+        /* =================================================================
+           3. การจัดการ Sidebar, Navigation และ User Dropdown
+        ================================================================== */
+        let isSidebarCollapsed = false;
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainWrapper = document.getElementById('main-wrapper');
+            isSidebarCollapsed = !isSidebarCollapsed;
+
+            if (isSidebarCollapsed) {
+                sidebar.classList.remove('w-64');
+                sidebar.classList.add('w-20', 'sidebar-collapsed');
+                mainWrapper.classList.remove('ml-64');
+                mainWrapper.classList.add('ml-20');
+            } else {
+                sidebar.classList.remove('w-20', 'sidebar-collapsed');
+                sidebar.classList.add('w-64');
+                mainWrapper.classList.remove('ml-20');
+                mainWrapper.classList.add('ml-64');
+            }
+
+            // Re-render charts smoothly after transition
+            setTimeout(() => {
+                if (!document.getElementById('page-dashboard').classList.contains('hidden')) {
+                    initDashboardCharts();
+                }
+            }, 320);
+        }
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const targetSection = document.getElementById(`page-${pageId}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.target === pageId) {
+                    btn.classList.add('active');
+                }
+            });
+
+            const titles = {
+                'dashboard': 'แดชบอร์ดภาพรวมการเรียนของคุณไนท์',
+                'classroom': 'ห้องเรียนออนไลน์ของคุณไนท์ (Virtual Telepresence)',
+                'study-table': 'ตารางบันทึกการเรียนและสุขภาพ (DataTables)',
+                'admin-form': 'จัดการข้อมูลผู้ดูแลระบบ (Admin)',
+                'teacher-form': 'จัดการข้อมูลครูผู้สอนและครูแนะแนว',
+                'evaluation-form': 'แบบประเมินผลการเรียนและส่งกำลังใจ'
+            };
+            document.getElementById('page-title').textContent = titles[pageId] || 'โปรแกรมแอปคุณไนท์ป่วยติดเตียงแต่อยากมารร.';
+
+            if (pageId === 'dashboard') initDashboardCharts();
+            if (pageId === 'study-table') renderDataTable();
+        }
+
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('user-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', function(e) {
+            const btn = document.getElementById('user-menu-btn');
+            const dropdown = document.getElementById('user-dropdown');
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        function openEditProfileModal() {
+            document.getElementById('user-dropdown').classList.add('hidden');
+            const currentName = document.getElementById('topbar-username').textContent;
+            Swal.fire({
+                title: 'แก้ไขโปรไฟล์ผู้ใช้งาน',
+                input: 'text',
+                inputLabel: 'ชื่อผู้ใช้งานที่แสดงบนระบบ',
+                inputValue: currentName,
+                showCancelButton: true,
+                confirmButtonText: 'บันทึก',
+                cancelButtonText: 'ยกเลิก',
+                confirmButtonColor: '#4f46e5'
+            }).then((result) => {
+                if (result.isConfirmed && result.value.trim() !== '') {
+                    document.getElementById('topbar-username').textContent = result.value.trim();
+                    Swal.fire({ icon: 'success', title: 'อัปเดตโปรไฟล์สำเร็จ', timer: 1500, showConfirmButton: false });
+                }
+            });
+        }
+
+        function handleLogout() {
+            document.getElementById('user-dropdown').classList.add('hidden');
+            Swal.fire({
+                title: 'ยืนยันการออกจากระบบ?',
+                text: 'คุณต้องการออกจากระบบโปรแกรมแอปคุณไนท์ป่วยติดเตียงแต่อยากมารร. ใช่หรือไม่',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'ออกจากระบบ',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({ icon: 'success', title: 'ออกจากระบบเรียบร้อยแล้ว', timer: 1500, showConfirmButton: false });
+                }
+            });
+        }
+
+        /* =================================================================
+           4. DASHBOARD CHARTS (ทำลาย Instance เก่าก่อนสร้างใหม่ทุกครั้ง)
+        ================================================================== */
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+
+        function initDashboardCharts() {
+            const subjects = ['วิทยาศาสตร์ฯ', 'คณิตศาสตร์', 'ภาษาอังกฤษ', 'ภาษาไทย', 'สังคมศึกษา', 'วิทยาการคำนวณ'];
+            const liveHours = [28, 26, 24, 22, 20, 28];
+            const reviewHours = [6, 8, 5, 4, 7, 5];
+
+            const liveCount = studyRecordsData.filter(r => r.status === 'เข้าเรียนสดครบคาบ').length;
+            const replayCount = studyRecordsData.filter(r => r.status === 'เรียนย้อนหลัง').length;
+            const restCount = studyRecordsData.filter(r => r.status === 'พักรักษาตัว').length;
+
+            // 1. Bar Chart
+            const barCtx = document.getElementById('subjectBarChart').getContext('2d');
+            if (barChartInstance) {
+                barChartInstance.destroy(); // ป้องกัน Memory Leak และลูปยืด
+            }
+            barChartInstance = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: subjects,
+                    datasets: [
+                        {
+                            label: 'เข้าเรียนสดผ่านระบบ (ชั่วโมง)',
+                            data: liveHours,
+                            backgroundColor: '#6366f1',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'ทบทวนวิดีโอย้อนหลัง (ชั่วโมง)',
+                            data: reviewHours,
+                            backgroundColor: '#ec4899',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { font: { family: 'Prompt', size: 11 } } },
+                        x: { ticks: { font: { family: 'Prompt', size: 11 } } }
+                    }
+                }
+            });
+
+            // 2. Doughnut Chart
+            const doughnutCtx = document.getElementById('healthDoughnutChart').getContext('2d');
+            if (doughnutChartInstance) {
+                doughnutChartInstance.destroy(); // ทำลายกราฟเก่าเสมอ
+            }
+            doughnutChartInstance = new Chart(doughnutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['เข้าเรียนสดครบคาบ', 'เรียนย้อนหลัง', 'พักรักษาตัว'],
+                    datasets: [{
+                        data: [liveCount, replayCount, restCount],
+                        backgroundColor: ['#10b981', '#6366f1', '#f59e0b'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        /* =================================================================
+           5. VIRTUAL CLASSROOM INTERACTIONS (ห้องเรียนออนไลน์ของคุณไนท์)
+        ================================================================== */
+        let isMicOn = false;
+        function toggleClassControl() {
+            isMicOn = !isMicOn;
+            const btn = document.getElementById('btn-mic');
+            if (isMicOn) {
+                btn.innerHTML = `<span class="material-icons text-base mr-1.5 text-rose-400">mic_off</span> ปิดไมโครโฟน`;
+                btn.classList.replace('bg-slate-700', 'bg-indigo-600');
+            } else {
+                btn.innerHTML = `<span class="material-icons text-base mr-1.5 text-emerald-400">mic</span> เปิดไมค์พูดคุย`;
+                btn.classList.replace('bg-indigo-600', 'bg-slate-700');
+            }
+        }
+
+        function raiseHandAlert() {
+            Swal.fire({
+                icon: 'info',
+                title: 'ส่งสัญญาณยกมือเรียบร้อย!',
+                text: 'ระบบได้แจ้งเตือนไปยังหน้าจอของครูวิภาดา และเปิดไฟสัญญาณที่หุ่นยนต์ตัวแทนในห้อง ม.3/1 แล้วครับ',
+                confirmButtonColor: '#4f46e5'
+            });
+        }
+
+        function checkInAttendance() {
+            Swal.fire({
+                icon: 'success',
+                title: 'เช็กชื่อเข้าเรียนสำเร็จ!',
+                text: 'บันทึกเวลาเข้าเรียนวิชาวิทยาศาสตร์เพิ่มเติมของ ด.ช.ณัฐพล ใจสู้ (คุณไนท์) เรียบร้อยแล้ว',
+                confirmButtonColor: '#10b981'
+            });
+        }
+
+        function sendClassChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chatBox = document.getElementById('class-chat-box');
+            const bubble = document.createElement('div');
+            bubble.className = 'bg-indigo-600 text-white rounded-xl p-2.5 ml-6';
+            bubble.innerHTML = `<p class="text-[10px] font-bold text-indigo-200">คุณไนท์ (ฉัน)</p><p class="text-xs">${msg}</p>`;
+            chatBox.appendChild(bubble);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            input.value = '';
+        }
+
+        function requestHealthBreak() {
+            Swal.fire({
+                title: 'แจ้งขอพักผ่อน / แจ้งอาการเหนื่อยล้า',
+                text: 'ระบบจะส่งแจ้งเตือนไปยังครูผู้สอนและผู้ปกครองทันที และบันทึกเทปการสอนคาบนี้ไว้ให้คุณไนท์ดูย้อนหลัง',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'ยืนยันขอพักผ่อน',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ส่งแจ้งเตือนเรียบร้อย',
+                        text: 'พักผ่อนให้เต็มที่นะครับคุณไนท์ ครูจะส่งสรุปบทเรียนตามไปให้ครับ',
+                        confirmButtonColor: '#4f46e5'
+                    });
+                }
+            });
+        }
+
+        /* =================================================================
+           6. TAILWIND DATATABLES (Pagination 10/page, Sort, Search, CRUD Modal)
+        ================================================================== */
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let searchQuery = '';
+        let sortColumn = 'id';
+        let sortDirection = 'asc';
+
+        function renderDataTable() {
+            // 1. Filter
+            let filtered = studyRecordsData.filter(item => {
+                const q = searchQuery.toLowerCase();
+                return item.id.toLowerCase().includes(q) ||
+                       item.date.toLowerCase().includes(q) ||
+                       item.subject.toLowerCase().includes(q) ||
+                       item.teacher.toLowerCase().includes(q) ||
+                       item.status.toLowerCase().includes(q);
+            });
+
+            // 2. Sort
+            filtered.sort((a, b) => {
+                let valA = a[sortColumn];
+                let valB = b[sortColumn];
+                if (typeof valA === 'string') valA = valA.toLowerCase();
+                if (typeof valB === 'string') valB = valB.toLowerCase();
+                if (valA < valB) return sortDirection === 'asc' ? -1 : 1;
+                if (valA > valB) return sortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            // 3. Pagination
+            const totalEntries = filtered.length;
+            const totalPages = Math.ceil(totalEntries / itemsPerPage) || 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, totalEntries);
+            const paginatedItems = filtered.slice(startIndex, endIndex);
+
+            // 4. Render Rows
+            const tbody = document.getElementById('study-table-body');
+            if (paginatedItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">ไม่พบบันทึกการเรียนที่ค้นหา</td></tr>`;
+            } else {
+                tbody.innerHTML = paginatedItems.map(rec => {
+                    let energyColor = 'bg-emerald-500';
+                    if (rec.energy < 75) energyColor = 'bg-amber-500';
+                    else if (rec.energy < 85) energyColor = 'bg-indigo-500';
+
+                    let statusBadge = '';
+                    if (rec.status === 'เข้าเรียนสดครบคาบ') statusBadge = '<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-medium text-[10px]">เข้าเรียนสดครบคาบ</span>';
+                    else if (rec.status === 'เรียนย้อนหลัง') statusBadge = '<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-medium text-[10px]">เรียนย้อนหลัง</span>';
+                    else statusBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 font-medium text-[10px]">พักรักษาตัว</span>';
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-2.5 px-3.5 font-semibold text-slate-600">${rec.id}</td>
+                            <td class="py-2.5 px-3.5 text-slate-600">${rec.date}</td>
+                            <td class="py-2.5 px-3.5 font-semibold text-slate-800">${rec.subject}</td>
+                            <td class="py-2.5 px-3.5">${rec.teacher}</td>
+                            <td class="py-2.5 px-3.5">
+                                <div class="flex items-center space-x-2">
+                                    <div class="w-16 bg-slate-200 rounded-full h-1.5">
+                                        <div class="${energyColor} h-1.5 rounded-full" style="width: ${rec.energy}%"></div>
+                                    </div>
+                                    <span class="text-[11px] font-semibold text-slate-700">${rec.energy}%</span>
+                                </div>
+                            </td>
+                            <td class="py-2.5 px-3.5">${statusBadge}</td>
+                            <td class="py-2.5 px-3.5 text-center">
+                                <div class="inline-flex items-center space-x-1">
+                                    <button onclick="openRecordModal('${rec.id}')" class="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 transition" title="แก้ไข">
+                                        <span class="material-icons text-base">edit</span>
+                                    </button>
+                                    <button onclick="deleteRecord('${rec.id}')" class="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 transition" title="ลบ">
+                                        <span class="material-icons text-base">delete</span>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // 5. Render Info
+            const showFrom = totalEntries === 0 ? 0 : startIndex + 1;
+            document.getElementById('pagination-info').textContent = `Showing ${showFrom} to ${endIndex} of ${totalEntries} entries`;
+
+            // 6. Render Pagination Controls
+            const controls = document.getElementById('pagination-controls');
+            let buttonsHtml = `
+                <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
+                        class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium ${currentPage === 1 ? 'text-slate-300 cursor-not-allowed' : 'text-slate-600 hover:bg-slate-100'}">
+                    Previous
+                </button>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+                buttonsHtml += `
+                    <button onclick="changePage(${i})" 
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${i === currentPage ? 'bg-indigo-600 text-white shadow-xs' : 'border border-slate-200 text-slate-600 hover:bg-slate-100'}">
+                        ${i}
+                    </button>
+                `;
+            }
+
+            buttonsHtml += `
+                <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
+                        class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium ${currentPage === totalPages ? 'text-slate-300 cursor-not-allowed' : 'text-slate-600 hover:bg-slate-100'}">
+                    Next
+                </button>
+            `;
+            controls.innerHTML = buttonsHtml;
+        }
+
+        function changePage(page) {
+            currentPage = page;
+            renderDataTable();
+        }
+
+        function handleSearch() {
+            searchQuery = document.getElementById('table-search').value;
+            currentPage = 1;
+            renderDataTable();
+        }
+
+        function sortTable(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+            ['id', 'date', 'subject', 'teacher', 'energy', 'status'].forEach(col => {
+                const iconEl = document.getElementById(`sort-icon-${col}`);
+                if (iconEl) iconEl.textContent = 'unfold_more';
+            });
+            const activeIcon = document.getElementById(`sort-icon-${column}`);
+            if (activeIcon) activeIcon.textContent = sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward';
+
+            renderDataTable();
+        }
+
+        // Modal CRUD Functions
+        function openRecordModal(recId = null) {
+            const modal = document.getElementById('record-modal');
+            const title = document.getElementById('record-modal-title');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (recId) {
+                const rec = studyRecordsData.find(r => r.id === recId);
+                title.innerHTML = `<span class="material-icons text-base mr-1.5">edit</span> แก้ไขบันทึกการเรียน (${rec.id})`;
+                document.getElementById('edit-record-id').value = rec.id;
+                document.getElementById('rec-date').value = rec.date;
+                document.getElementById('rec-subject').value = rec.subject;
+                document.getElementById('rec-teacher').value = rec.teacher;
+                document.getElementById('rec-energy').value = rec.energy;
+                document.getElementById('rec-status').value = rec.status;
+            } else {
+                title.innerHTML = `<span class="material-icons text-base mr-1.5">add_circle</span> เพิ่มบันทึกการเรียนและสุขภาพ`;
+                document.getElementById('record-crud-form').reset();
+                document.getElementById('edit-record-id').value = '';
+                document.getElementById('rec-date').value = '16 พ.ย. 2026';
+            }
+        }
+
+        function closeRecordModal() {
+            const modal = document.getElementById('record-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveRecordData(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-record-id').value;
+            const payload = {
+                date: document.getElementById('rec-date').value.trim(),
+                subject: document.getElementById('rec-subject').value,
+                teacher: document.getElementById('rec-teacher').value.trim(),
+                energy: parseInt(document.getElementById('rec-energy').value, 10),
+                status: document.getElementById('rec-status').value
+            };
+
+            if (editId) {
+                const idx = studyRecordsData.findIndex(r => r.id === editId);
+                if (idx !== -1) studyRecordsData[idx] = { ...studyRecordsData[idx], ...payload };
+                Swal.fire({ icon: 'success', title: 'แก้ไขบันทึกสำเร็จ', timer: 1400, showConfirmButton: false });
+            } else {
+                const nextNum = String(studyRecordsData.length + 1).padStart(2, '0');
+                studyRecordsData.unshift({ id: `KNT-${nextNum}`, ...payload });
+                Swal.fire({ icon: 'success', title: 'เพิ่มบันทึกใหม่สำเร็จ', timer: 1400, showConfirmButton: false });
+            }
+
+            closeRecordModal();
+            renderDataTable();
+        }
+
+        function deleteRecord(recId) {
+            Swal.fire({
+                title: 'ยืนยันการลบบันทึก?',
+                text: `ต้องการลบข้อมูลรหัส ${recId} ออกจากตารางใช่หรือไม่`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'ลบข้อมูล',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    studyRecordsData = studyRecordsData.filter(r => r.id !== recId);
+                    renderDataTable();
+                    Swal.fire({ icon: 'success', title: 'ลบข้อมูลเรียบร้อยแล้ว', timer: 1300, showConfirmButton: false });
+                }
+            });
+        }
+
+        /* =================================================================
+           7. JSONP SUBMISSION TO GOOGLE APPS SCRIPT (เลี่ยง CORS 100%)
+        ================================================================== */
+        function submitToGoogleSheet(event, sheetName) {
+            event.preventDefault();
+            const form = event.target;
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+
+            params.append('sheetName', sheetName);
+            params.append('sheetId', SHEET_ID);
+
+            formData.forEach((value, key) => {
+                params.append(key, value);
+            });
+
+            Swal.fire({
+                title: 'กำลังบันทึกข้อมูล...',
+                text: `กำลังส่งข้อมูลไปยังชีต "${sheetName}" ผ่าน JSONP`,
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // โหมดจำลองเมื่อยังไม่ได้กรอก SCRIPT_URL จริง
+            if (SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+                setTimeout(() => {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'บันทึกข้อมูลสำเร็จ (โหมดทดสอบ)!',
+                        html: `ข้อมูลถูกเตรียมส่งไปยังชีต <b>${sheetName}</b> เรียบร้อยแล้ว<br><span class="text-xs text-slate-500">(กรุณาระบุ SCRIPT_URL และ SHEET_ID ในโค้ดเพื่อบันทึกลง Google Sheet จริง)</span>`,
+                        confirmButtonColor: '#4f46e5'
+                    });
+                    form.reset();
+                }, 900);
+                return;
+            }
+
+            // สร้าง Callback Function แบบไดนามิกสำหรับ JSONP
+            const callbackName = 'jsonpCallback_' + Date.now();
+            window[callbackName] = function(response) {
+                delete window[callbackName];
+                document.body.removeChild(scriptTag);
+
+                if (response && response.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'บันทึกข้อมูลสำเร็จ!',
+                        text: response.message || `บันทึกข้อมูลลงชีต ${sheetName} เรียบร้อยแล้ว`,
+                        confirmButtonColor: '#10b981'
+                    });
+                    form.reset();
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'เกิดข้อผิดพลาด',
+                        text: (response && response.message) || 'ไม่สามารถบันทึกข้อมูลได้'
+                    });
+                }
+            };
+
+            params.append('callback', callbackName);
+
+            const scriptTag = document.createElement('script');
+            scriptTag.src = `${SCRIPT_URL}?${params.toString()}`;
+            scriptTag.onerror = function() {
+                delete window[callbackName];
+                document.body.removeChild(scriptTag);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'การเชื่อมต่อล้มเหลว',
+                    text: 'ไม่สามารถติดต่อ Google Apps Script ได้ กรุณาตรวจสอบ URL และสิทธิ์การเข้าถึง (Anyone)'
+                });
+            };
+            document.body.appendChild(scriptTag);
+        }
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.onload = function() {
+            initDashboardCharts();
+            renderDataTable();
+        };
+    </script>
+</body>
+</html>
